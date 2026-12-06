@@ -68,6 +68,99 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--text);paddi
 .small-btn{border:0;background:var(--accent-soft);color:var(--accent-dark);padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700}
 .note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}
 .mobile-menu{display:none}
+/* AURIX AI Chat */
+
+#aiMessages{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  min-height:320px;
+  max-height:480px;
+  overflow-y:auto;
+  padding:16px 0;
+}
+
+.ai-message{
+  max-width:85%;
+  padding:13px 16px;
+  border-radius:16px;
+  background:var(--bg);
+  color:var(--text);
+  font-size:14px;
+  line-height:1.6;
+  align-self:flex-start;
+  border:1px solid var(--line);
+}
+
+.ai-user-message{
+  align-self:flex-end;
+  background:var(--accent-soft);
+  color:var(--accent-dark);
+  border:0;
+}
+
+.ai-input-area{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  margin-top:14px;
+}
+
+.ai-input-area .field{
+  flex:1;
+  min-width:0;
+  margin:0;
+}
+/* AURIX Calendar */
+.calendar-card{
+  margin-bottom:20px;
+}
+.calendar-card h3{
+  font-size:16px;
+  font-weight:700;
+  margin:12px 0;
+}
+.calendar-grid{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:7px;
+}
+.calendar-day{
+  min-height:42px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--text);
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:3px;
+  cursor:pointer;
+  font:inherit;
+}
+.calendar-day.selected{
+  background:var(--accent-soft);
+  border-color:var(--accent);
+  color:var(--accent-dark);
+  font-weight:700;
+}
+.calendar-day.today{
+  border-color:var(--accent);
+}
+.calendar-day.has-tasks::after{
+  content:"";
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--accent);
+}
+.calendar-weekday{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:7px 0;
+}
 @media(max-width:850px){.sidebar{width:205px}.main{padding:28px 22px}.content-grid{grid-template-columns:1fr}}
 @media(max-width:620px){
  .app{display:block}.sidebar{width:100%;padding:14px 14px 10px;border-right:0;border-bottom:1px solid var(--line)}
@@ -92,6 +185,10 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--text);paddi
     <button class="nav-item" data-page="goals"><span class="nav-icon">◎</span><span data-i18n="goals">Goals</span></button>
     <button class="nav-item" data-page="habits"><span class="nav-icon">✓</span><span data-i18n="habits">Habits</span></button>
     <button class="nav-item" data-page="statistics"><span class="nav-icon">▤</span><span data-i18n="statistics">Statistics</span></button>
+    <button class="nav-item" data-page="ai">
+  <span class="nav-icon">✦</span>
+  <span>AI Chat</span>
+</button>
     <button class="nav-item" data-page="profile"><span class="nav-icon">◉</span><span data-i18n="profile">Profile</span></button>
     <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span data-i18n="settings">Settings</span></button>
   </div>
@@ -105,6 +202,18 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--text);paddi
 </header>
 
 <section class="page active" id="page-dashboard">
+    <div class="card calendar-card">
+  <div class="section-head">
+    <h2>Calendar</h2>
+    <div>
+      <button class="secondary" onclick="changeMonth(-1)">‹</button>
+      <button class="secondary" onclick="changeMonth(1)">›</button>
+    </div>
+  </div>
+
+  <h3 id="calendarMonth"></h3>
+  <div class="calendar-grid" id="calendarGrid"></div>
+</div>
   <div class="welcome"><h2 data-i18n="welcome">Good to see you.</h2><p class="sub" data-i18n="welcomeSub">Small steps, meaningful progress.</p></div>
   <div class="stats">
     <div class="card"><div class="card-label" data-i18n="tasksDone">Completed tasks</div><div class="card-value" id="completedCount">0</div><p class="sub" data-i18n="today">Today</p></div>
@@ -138,17 +247,69 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--text);paddi
   <div class="card"><h2 data-i18n="progressSummary">Progress summary</h2><div class="progress-track"><div class="progress-fill" id="statsFill"></div></div><p class="sub" id="statsCaption">0% completed</p></div>
 </section>
 
-<section class="page" id="page-profile">
+
   <div class="card">
     <h2 data-i18n="yourProfile">Your profile</h2>
-    <label class="card-label" for="displayName" data-i18n="displayName">Display name</label>
+    <label class="card-label" for="displayName">Display name</label>
     <input class="field" id="displayName" maxlength="40" placeholder="Your name">
-    <button class="primary" onclick="saveProfile()" data-i18n="saveProfile">Save profile</button>
-    <p class="note" data-i18n="profileLocalNote">This is a local profile on this device for now. Online accounts will be connected in a later development step.</p>
+    <button class="primary" onclick="saveProfile()">Save profile</button>
+    <p class="note">Your personal AURIX profile.</p>
   </div>
+
   <div class="card" style="margin-top:16px">
-    <h2 data-i18n="accountAccess">Account access</h2>
-    <p class="sub" data-i18n="accountLater">Email registration and Google sign-in are planned. They are not active yet, so no password or Google credentials are requested here.</p>
+    <h2>Account access</h2>
+    <p class="sub">Create an account or sign in to AURIX.</p>
+
+    <input class="field" id="authEmail" type="email"
+      placeholder="Email address">
+<section class="page" id="page-profile">
+    <input class="field" id="authPassword" type="password"
+      placeholder="Password">
+
+    <button class="primary" id="registerBtn" type="button">
+      Create account
+    </button>
+
+    <button class="primary" id="loginBtn" type="button">
+      Sign in
+    </button>
+
+    <button class="primary" id="googleBtn" type="button">
+      Continue with Google
+    </button>
+
+    <button class="secondary" id="logoutBtn" type="button"
+      style="display:none">
+      Sign out
+    </button>
+
+    <p class="note" id="authStatus">You are not signed in.</p>
+  </div>
+</section>
+<section class="page" id="page-ai">
+  <div class="card">
+    <div class="section-head">
+      <h2>✦ AURIX AI</h2>
+      <span class="note">Your AI assistant</span>
+    </div>
+
+    <div id="aiMessages">
+      <div class="ai-message">
+        Hello! I'm AURIX AI. Ask me anything.
+      </div>
+    </div>
+
+    <div class="ai-input-area">
+      <input
+        class="field"
+        id="aiInput"
+        type="text"
+        placeholder="Ask anything..."
+      >
+      <button class="primary" id="aiSendBtn" type="button">
+        Send
+      </button>
+    </div>
   </div>
 </section>
 
@@ -181,7 +342,68 @@ let habits=read("aurix_habits",[]);
 let language=read("aurix_language","en");
 let theme=read("aurix_theme","light");
 let profile=read("aurix_profile",{name:""});
-function t(key){return (translations[language]||translations.en)[key]||translations.en[key]||key}
+let calendarDate = new Date();
+let selectedDate = getDateKey(new Date());
+
+function getDateKey(date){
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+function renderCalendar(){
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+
+  const monthNames = [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ];
+
+  $("calendarMonth").textContent = `${monthNames[month]} ${year}`;
+
+  const firstDay = new Date(year,month,1).getDay();
+  const offset = (firstDay+6)%7;
+  const daysInMonth = new Date(year,month+1,0).getDate();
+
+  const weekdays = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+  let html = weekdays.map(day =>
+    `<div class="calendar-weekday">${day}</div>`
+  ).join("");
+
+  for(let i=0;i<offset;i++){
+    html += `<div></div>`;
+  }
+  for(let day=1;day<=daysInMonth;day++){
+    const date = getDateKey(new Date(year,month,day));
+    const hasTasks = tasks.some(task => task.date === date);
+    const today = date === getDateKey(new Date());
+
+    html +=` 
+      <button class="calendar-day
+        ${date===selectedDate?"selected":""}
+        ${today?"today":""}
+        ${hasTasks?"has-tasks":""}"
+        onclick="selectCalendarDate('${date}')">
+        ${day}
+      </button>
+    `;
+  }
+
+  $("calendarGrid").innerHTML = html;
+}
+
+function changeMonth(amount){
+  calendarDate.setMonth(calendarDate.getMonth()+amount);
+  renderCalendar();
+}
+
+function selectCalendarDate(date){
+  selectedDate = date;
+  renderCalendar();
+}
 function saveAll(){localStorage.setItem("aurix_tasks",JSON.stringify(tasks));localStorage.setItem("aurix_goals",JSON.stringify(goals));localStorage.setItem("aurix_habits",JSON.stringify(habits));}
 function renderTasks(){
  const html=tasks.length?tasks.map((x,i)=>`<label class="task ${x.done?"done":""}"><input type="checkbox" ${x.done?"checked":""} onchange="toggleTask(${i})"><span>${escapeHTML(x.name)}</span><button class="small-btn" onclick="removeTask(${i});event.preventDefault()">${t("remove")}</button></label>`).join(""):`<p class="empty">${t("emptyTasks")}</p>`;
@@ -206,6 +428,9 @@ function addHabit(){const v=prompt(t("enterHabit"));if(!v||!v.trim())return;habi
 function toggleHabit(i){habits[i].done=!habits[i].done;saveAll();renderHabits();}
 function removeHabit(i){habits.splice(i,1);saveAll();renderHabits();}
 function setLanguage(value){language=value;localStorage.setItem("aurix_language",JSON.stringify(value));applyLanguage();}
+function t(key){
+  return translations[language]?.[key] || key;
+}
 function applyLanguage(){
  document.documentElement.lang=language;
  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(translations[language][k])el.textContent=translations[language][k];});
@@ -223,6 +448,80 @@ document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click"
 $("displayName").value=profile.name||"";
 $("avatar").textContent=profile.name?profile.name[0].toUpperCase():"A";
 setTheme(theme);$("themeSelect").value=theme;applyLanguage();
+renderCalendar();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyACK5CKdoIK7ZUYo9Lpa7DE990v29iQq-0",
+  authDomain: "aurix-1fe62.firebaseapp.com",
+  projectId: "aurix-1fe62",
+  storageBucket: "aurix-1fe62.firebasestorage.app",
+  messagingSenderId: "185564171394",
+  appId: "1:185564171394:web:69f4276673b0800a26f89b"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const email = document.getElementById("authEmail");
+const password = document.getElementById("authPassword");
+const status = document.getElementById("authStatus");
+
+document.getElementById("registerBtn").addEventListener("click", async () => {
+  try {
+    await createUserWithEmailAndPassword(auth, email.value.trim(), password.value);
+    status.textContent = "Account created successfully!";
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  try {
+    await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
+    status.textContent = "Signed in successfully!";
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+document.getElementById("googleBtn").addEventListener("click", async () => {
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+onAuthStateChanged(auth, (user) => {
+  document.getElementById("logoutBtn").style.display = user ? "block" : "none";
+  document.getElementById("registerBtn").style.display = user ? "none" : "block";
+  document.getElementById("loginBtn").style.display = user ? "none" : "block";
+  document.getElementById("googleBtn").style.display = user ? "none" : "block";
+
+  status.textContent = user
+    ? "Signed in as: " + user.email
+    : "You are not signed in.";
+});
 </script>
 </body>
 </html>
