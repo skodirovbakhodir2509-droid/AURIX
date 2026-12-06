@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef2e9">
+<title>AURIX — Personal Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5ef;--surface:#fff;--surface-2:#e9eee5;--text:#26352b;
+  --muted:#7c897e;--line:#e4e9e0;--accent:#718d76;--accent-dark:#55745d;
+  --accent-soft:#e6eee4;--shadow:0 12px 34px rgba(43,61,46,.06);
+}
+body.dark{
+  --bg:#171e19;--surface:#202a23;--surface-2:#2b382e;--text:#edf3eb;
+  --muted:#a5b1a5;--line:#344137;--accent:#9ab99d;--accent-dark:#b4d0b5;
+  --accent-soft:#304235;--shadow:0 12px 34px rgba(0,0,0,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:.2s}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:238px;padding:28px 18px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0}
+.logo{font-size:25px;font-weight:800;letter-spacing:3px;color:var(--accent-dark);padding:4px 12px 36px}
+.menu-label{font-size:10px;letter-spacing:1.7px;color:var(--muted);font-weight:700;padding:0 12px;margin:20px 0 10px}
+.nav-item{border:0;background:transparent;color:var(--muted);width:100%;text-align:left;padding:12px;border-radius:12px;margin:3px 0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:12px}
+.nav-item:hover,.nav-item.active{background:var(--accent-soft);color:var(--accent-dark)}
+.nav-icon{width:20px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;padding:16px 12px 0;color:var(--muted);font-size:12px}
+.main{flex:1;max-width:1500px;padding:34px 42px 60px;margin:0 auto;width:100%}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}
+h1{font-size:28px;letter-spacing:-.8px}
+h2{font-size:17px;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:13px;margin-top:7px}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);display:grid;place-items:center;font-weight:800}
+.welcome{margin-bottom:28px}
+.welcome h2{font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.card-label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:12px}
+.card-value{font-size:30px;font-weight:800;letter-spacing:-1px}
+.accent{color:var(--accent-dark)}
+.content-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.progress-track{height:9px;background:var(--surface-2);border-radius:20px;overflow:hidden;margin:18px 0 10px}
+.progress-fill{height:100%;width:0;background:var(--accent);border-radius:20px;transition:width .25s}
+.task{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.task:last-child{border-bottom:0}
+.task input{width:17px;height:17px;accent-color:var(--accent)}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+.primary{border:0;background:var(--accent);color:white;padding:10px 15px;border-radius:10px;font-size:13px;font-weight:700}
+.primary:hover{background:var(--accent-dark)}
+.secondary{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:9px 13px;border-radius:10px;font-size:13px;font-weight:600}
+.field{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:12px 13px;border-radius:10px;outline:none;margin:7px 0 14px}
+.field:focus{border-color:var(--accent)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 0;border-bottom:1px solid var(--line)}
+.setting-row:last-child{border-bottom:0}
+.setting-title{font-weight:700;font-size:14px}
+.setting-desc{font-size:12px;color:var(--muted);margin-top:4px}
+select{border:1px solid var(--line);background:var(--bg);color:var(--text);padding:10px;border-radius:9px}
+.page{display:none}.page.active{display:block}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.list-item{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.list-item:last-child{border-bottom:0}
+.small-btn{border:0;background:var(--accent-soft);color:var(--accent-dark);padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}
+.mobile-menu{display:none}
+@media(max-width:850px){.sidebar{width:205px}.main{padding:28px 22px}.content-grid{grid-template-columns:1fr}}
+@media(max-width:620px){
+ .app{display:block}.sidebar{width:100%;padding:14px 14px 10px;border-right:0;border-bottom:1px solid var(--line)}
+ .logo{padding:3px 8px 12px}.menu-label,.sidebar-bottom{display:none}
+ .nav-wrap{display:flex;overflow-x:auto;gap:4px;padding-bottom:2px}
+ .nav-item{white-space:nowrap;width:auto;padding:9px 11px;font-size:12px;margin:0}
+ .nav-icon{display:none}.main{padding:22px 15px 40px}
+ .stats{grid-template-columns:1fr;gap:11px}.card{padding:18px}
+ h1{font-size:24px}.topbar{margin-bottom:25px}
+ .setting-row{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">AURIX.</div>
+  <div class="menu-label" data-i18n="workspace">WORKSPACE</div>
+  <div class="nav-wrap">
+    <button class="nav-item active" data-page="dashboard"><span class="nav-icon">⌂</span><span data-i18n="dashboard">Dashboard</span></button>
+    <button class="nav-item" data-page="planner"><span class="nav-icon">▦</span><span data-i18n="planner">Planner</span></button>
+    <button class="nav-item" data-page="goals"><span class="nav-icon">◎</span><span data-i18n="goals">Goals</span></button>
+    <button class="nav-item" data-page="habits"><span class="nav-icon">✓</span><span data-i18n="habits">Habits</span></button>
+    <button class="nav-item" data-page="statistics"><span class="nav-icon">▤</span><span data-i18n="statistics">Statistics</span></button>
+    <button class="nav-item" data-page="profile"><span class="nav-icon">◉</span><span data-i18n="profile">Profile</span></button>
+    <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span data-i18n="settings">Settings</span></button>
+  </div>
+  <div class="sidebar-bottom">AURIX · Personal workspace</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div><h1 id="pageTitle">Dashboard</h1><p class="sub" data-i18n="subtitle">A calmer way to organize your day.</p></div>
+  <div class="avatar" id="avatar">A</div>
+</header>
+
+<section class="page active" id="page-dashboard">
+  <div class="welcome"><h2 data-i18n="welcome">Good to see you.</h2><p class="sub" data-i18n="welcomeSub">Small steps, meaningful progress.</p></div>
+  <div class="stats">
+    <div class="card"><div class="card-label" data-i18n="tasksDone">Completed tasks</div><div class="card-value" id="completedCount">0</div><p class="sub" data-i18n="today">Today</p></div>
+    <div class="card"><div class="card-label" data-i18n="activeGoals">Active goals</div><div class="card-value accent" id="goalCount">0</div><p class="sub" data-i18n="keepGoing">Keep moving forward</p></div>
+    <div class="card"><div class="card-label" data-i18n="dailyProgress">Daily progress</div><div class="card-value" id="progressNumber">0%</div><p class="sub" data-i18n="tasksCompleted">Tasks completed</p></div>
+  </div>
+  <div class="content-grid">
+    <div class="card"><div class="section-head"><h2 data-i18n="overview">Today's overview</h2></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><p class="sub" id="progressCaption">0% completed</p></div>
+    <div class="card"><div class="section-head"><h2 data-i18n="todayTasks">Today's tasks</h2><button class="primary" onclick="addTask()" data-i18n="addTask">+ Add task</button></div><div id="taskList"></div></div>
+  </div>
+</section>
+
+<section class="page" id="page-planner">
+  <div class="card"><div class="section-head"><h2 data-i18n="weeklyPlanner">Weekly planner</h2><button class="primary" onclick="addTask()" data-i18n="addTask">+ Add task</button></div><p class="sub" data-i18n="plannerInfo">Plan your day by adding tasks. Your list is saved on this device.</p><div id="plannerTasks"></div></div>
+</section>
+
+<section class="page" id="page-goals">
+  <div class="card"><div class="section-head"><h2 data-i18n="yourGoals">Your goals</h2><button class="primary" onclick="addGoal()" data-i18n="addGoal">+ Add goal</button></div><div id="goalList"></div></div>
+</section>
+
+<section class="page" id="page-habits">
+  <div class="card"><div class="section-head"><h2 data-i18n="dailyHabits">Daily habits</h2><button class="primary" onclick="addHabit()" data-i18n="addHabit">+ Add habit</button></div><div id="habitList"></div><p class="note" data-i18n="habitInfo">Tick a habit when you complete it today. Your choice is saved on this device.</p></div>
+</section>
+
+<section class="page" id="page-statistics">
+  <div class="stats">
+    <div class="card"><div class="card-label" data-i18n="totalTasks">Total tasks</div><div class="card-value" id="statTotal">0</div></div>
+    <div class="card"><div class="card-label" data-i18n="completedTasks">Completed tasks</div><div class="card-value accent" id="statDone">0</div></div>
+    <div class="card"><div class="card-label" data-i18n="goalsInProgress">Goals in progress</div><div class="card-value" id="statGoals">0</div></div>
+  </div>
+  <div class="card"><h2 data-i18n="progressSummary">Progress summary</h2><div class="progress-track"><div class="progress-fill" id="statsFill"></div></div><p class="sub" id="statsCaption">0% completed</p></div>
+</section>
+
+<section class="page" id="page-profile">
+  <div class="card">
+    <h2 data-i18n="yourProfile">Your profile</h2>
+    <label class="card-label" for="displayName" data-i18n="displayName">Display name</label>
+    <input class="field" id="displayName" maxlength="40" placeholder="Your name">
+    <button class="primary" onclick="saveProfile()" data-i18n="saveProfile">Save profile</button>
+    <p class="note" data-i18n="profileLocalNote">This is a local profile on this device for now. Online accounts will be connected in a later development step.</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2 data-i18n="accountAccess">Account access</h2>
+    <p class="sub" data-i18n="accountLater">Email registration and Google sign-in are planned. They are not active yet, so no password or Google credentials are requested here.</p>
+  </div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="card">
+    <h2 data-i18n="preferences">Preferences</h2>
+    <div class="setting-row"><div><div class="setting-title" data-i18n="language">Language</div><div class="setting-desc" data-i18n="languageDesc">Choose your app language.</div></div>
+      <select id="languageSelect" onchange="setLanguage(this.value)"><option value="en">English</option><option value="ru">Русский</option><option value="uz">O‘zbekcha</option></select>
+    </div>
+    <div class="setting-row"><div><div class="setting-title" data-i18n="appearance">Appearance</div><div class="setting-desc" data-i18n="appearanceDesc">Choose light or dark theme.</div></div>
+      <select id="themeSelect" onchange="setTheme(this.value)"><option value="light" data-i18n="light">Light</option><option value="dark" data-i18n="dark">Dark</option></select>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2 data-i18n="dataAndPrivacy">Data & privacy</h2><p class="sub" data-i18n="dataNote">Tasks, goals, habits and preferences are stored in this browser on this device. They are not yet synced between devices or backed up to an online account.</p></div>
+</section>
+</main>
+</div>
+
+<script>
+const translations = {
+en:{workspace:"WORKSPACE",dashboard:"Dashboard",planner:"Planner",goals:"Goals",habits:"Habits",statistics:"Statistics",profile:"Profile",settings:"Settings",subtitle:"A calmer way to organize your day.",welcome:"Good to see you.",welcomeSub:"Small steps, meaningful progress.",tasksDone:"Completed tasks",today:"Today",activeGoals:"Active goals",keepGoing:"Keep moving forward",dailyProgress:"Daily progress",tasksCompleted:"Tasks completed",overview:"Today's overview",todayTasks:"Today's tasks",addTask:"+ Add task",weeklyPlanner:"Weekly planner",plannerInfo:"Plan your day by adding tasks. Your list is saved on this device.",yourGoals:"Your goals",addGoal:"+ Add goal",dailyHabits:"Daily habits",addHabit:"+ Add habit",habitInfo:"Tick a habit when you complete it today. Your choice is saved on this device.",totalTasks:"Total tasks",completedTasks:"Completed tasks",goalsInProgress:"Goals in progress",progressSummary:"Progress summary",yourProfile:"Your profile",displayName:"Display name",saveProfile:"Save profile",profileLocalNote:"This is a local profile on this device for now. Online accounts will be connected in a later development step.",accountAccess:"Account access",accountLater:"Email registration and Google sign-in are planned. They are not active yet, so no password or Google credentials are requested here.",preferences:"Preferences",language:"Language",languageDesc:"Choose your app language.",appearance:"Appearance",appearanceDesc:"Choose light or dark theme.",light:"Light",dark:"Dark",dataAndPrivacy:"Data & privacy",dataNote:"Tasks, goals, habits and preferences are stored in this browser on this device. They are not yet synced between devices or backed up to an online account.",enterTask:"Enter a task:",enterGoal:"Enter a goal:",enterHabit:"Enter a habit:",remove:"Remove",nameSaved:"Profile saved.",emptyTasks:"No tasks yet. Add your first task.",emptyGoals:"No goals yet. Add a goal to get started.",emptyHabits:"No habits yet. Add a habit to build a routine.",completed:"completed"},
+ru:{workspace:"РАБОЧЕЕ ПРОСТРАНСТВО",dashboard:"Главная",planner:"Планировщик",goals:"Цели",habits:"Привычки",statistics:"Статистика",profile:"Профиль",settings:"Настройки",subtitle:"Спокойный способ организовать свой день.",welcome:"Рады тебя видеть.",welcomeSub:"Маленькие шаги — значимый прогресс.",tasksDone:"Выполненные задачи",today:"Сегодня",activeGoals:"Активные цели",keepGoing:"Продолжай двигаться вперёд",dailyProgress:"Прогресс за день",tasksCompleted:"Задачи выполнены",overview:"Обзор дня",todayTasks:"Задачи на сегодня",addTask:"+ Добавить задачу",weeklyPlanner:"Планировщик",plannerInfo:"Добавляй задачи для планирования дня. Список сохраняется на этом устройстве.",yourGoals:"Твои цели",addGoal:"+ Добавить цель",dailyHabits:"Ежедневные привычки",addHabit:"+ Добавить привычку",habitInfo:"Отмечай привычку после выполнения. Отметка сохраняется на этом устройстве.",totalTasks:"Всего задач",completedTasks:"Выполненные задачи",goalsInProgress:"Цели в процессе",progressSummary:"Сводка прогресса",yourProfile:"Твой профиль",displayName:"Отображаемое имя",saveProfile:"Сохранить профиль",profileLocalNote:"Пока это локальный профиль на данном устройстве. Онлайн-аккаунты подключим на следующем этапе.",accountAccess:"Доступ к аккаунту",accountLater:"Регистрация по Email и вход через Google запланированы, но пока не подключены. Не вводи здесь пароль или данные Google.",preferences:"Предпочтения",language:"Язык",languageDesc:"Выбери язык приложения.",appearance:"Внешний вид",appearanceDesc:"Выбери светлую или тёмную тему.",light:"Светлая",dark:"Тёмная",dataAndPrivacy:"Данные и конфиденциальность",dataNote:"Задачи, цели, привычки и настройки хранятся в браузере на этом устройстве. Синхронизация между устройствами и онлайн-резервная копия пока не подключены.",enterTask:"Введи задачу:",enterGoal:"Введи цель:",enterHabit:"Введи привычку:",remove:"Удалить",nameSaved:"Профиль сохранён.",emptyTasks:"Пока нет задач. Добавь первую задачу.",emptyGoals:"Пока нет целей. Добавь первую цель.",emptyHabits:"Пока нет привычек. Добавь первую привычку.",completed:"выполнено"},
+uz:{workspace:"ISH MAYDONI",dashboard:"Bosh sahifa",planner:"Rejalashtiruvchi",goals:"Maqsadlar",habits:"Odatlar",statistics:"Statistika",profile:"Profil",settings:"Sozlamalar",subtitle:"Kuningizni tartibga solishning sokin usuli.",welcome:"Sizni ko‘rib turganimizdan xursandmiz.",welcomeSub:"Kichik qadamlar — katta natijalar.",tasksDone:"Bajarilgan vazifalar",today:"Bugun",activeGoals:"Faol maqsadlar",keepGoing:"Oldinga intiling",dailyProgress:"Kunlik natija",tasksCompleted:"Bajarilgan vazifalar",overview:"Bugungi umumiy ko‘rinish",todayTasks:"Bugungi vazifalar",addTask:"+ Vazifa qo‘shish",weeklyPlanner:"Haftalik reja",plannerInfo:"Kunlik reja uchun vazifalar qo‘shing. Ro‘yxat ushbu qurilmada saqlanadi.",yourGoals:"Maqsadlaringiz",addGoal:"+ Maqsad qo‘shish",dailyHabits:"Kundalik odatlar",addHabit:"+ Odat qo‘shish",habitInfo:"Odatni bajarganingizdan so‘ng belgilang. Tanlovingiz ushbu qurilmada saqlanadi.",totalTasks:"Jami vazifalar",completedTasks:"Bajarilgan vazifalar",goalsInProgress:"Jarayondagi maqsadlar",progressSummary:"Natijalar",yourProfile:"Profilingiz",displayName:"Ism",saveProfile:"Profilni saqlash",profileLocalNote:"Hozircha bu profil faqat ushbu qurilmada saqlanadi. Onlayn akkauntlarni keyingi bosqichda ulaymiz.",accountAccess:"Akkauntga kirish",accountLater:"Email orqali ro‘yxatdan o‘tish va Google orqali kirish rejalashtirilgan, ammo hali ulanmagan. Bu yerda parol yoki Google ma’lumotlarini kiritmang.",preferences:"Sozlamalar",language:"Til",languageDesc:"Ilova tilini tanlang.",appearance:"Ko‘rinish",appearanceDesc:"Yorug‘ yoki qorong‘i mavzuni tanlang.",light:"Yorug‘",dark:"Qorong‘i",dataAndPrivacy:"Ma’lumotlar va maxfiylik",dataNote:"Vazifalar, maqsadlar, odatlar va sozlamalar ushbu qurilmadagi brauzerda saqlanadi. Qurilmalar o‘rtasida sinxronlash va onlayn zaxira hali ulanmagan.",enterTask:"Vazifani kiriting:",enterGoal:"Maqsadni kiriting:",enterHabit:"Odatni kiriting:",remove:"O‘chirish",nameSaved:"Profil saqlandi.",emptyTasks:"Hozircha vazifalar yo‘q. Birinchi vazifani qo‘shing.",emptyGoals:"Hozircha maqsadlar yo‘q. Birinchi maqsadni qo‘shing.",emptyHabits:"Hozircha odatlar yo‘q. Birinchi odatni qo‘shing.",completed:"bajarildi"}
+};
+const $ = id => document.getElementById(id);
+const read = (key, fallback) => { try { const v=localStorage.getItem(key); return v===null?fallback:JSON.parse(v); } catch { return fallback; } };
+let tasks=read("aurix_tasks",[]);
+let goals=read("aurix_goals",[]);
+let habits=read("aurix_habits",[]);
+let language=read("aurix_language","en");
+let theme=read("aurix_theme","light");
+let profile=read("aurix_profile",{name:""});
+function t(key){return (translations[language]||translations.en)[key]||translations.en[key]||key}
+function saveAll(){localStorage.setItem("aurix_tasks",JSON.stringify(tasks));localStorage.setItem("aurix_goals",JSON.stringify(goals));localStorage.setItem("aurix_habits",JSON.stringify(habits));}
+function renderTasks(){
+ const html=tasks.length?tasks.map((x,i)=>`<label class="task ${x.done?"done":""}"><input type="checkbox" ${x.done?"checked":""} onchange="toggleTask(${i})"><span>${escapeHTML(x.name)}</span><button class="small-btn" onclick="removeTask(${i});event.preventDefault()">${t("remove")}</button></label>`).join(""):`<p class="empty">${t("emptyTasks")}</p>`;
+ $("taskList").innerHTML=html;$("plannerTasks").innerHTML=html;updateStats();
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function addTask(){const name=prompt(t("enterTask"));if(!name||!name.trim())return;tasks.push({name:name.trim(),done:false});saveAll();renderTasks();}
+function toggleTask(i){tasks[i].done=!tasks[i].done;saveAll();renderTasks();}
+function removeTask(i){tasks.splice(i,1);saveAll();renderTasks();}
+function updateStats(){
+ const done=tasks.filter(x=>x.done).length,total=tasks.length,pct=total?Math.round(done/total*100):0;
+ $("completedCount").textContent=done;$("goalCount").textContent=goals.length;$("progressNumber").textContent=pct+"%";
+ $("progressFill").style.width=pct+"%";$("progressCaption").textContent=pct+"% "+t("completed");
+ $("statTotal").textContent=total;$("statDone").textContent=done;$("statGoals").textContent=goals.length;
+ $("statsFill").style.width=pct+"%";$("statsCaption").textContent=pct+"% "+t("completed");
+}
+function renderGoals(){$("goalList").innerHTML=goals.length?goals.map((x,i)=>`<div class="list-item"><span>${escapeHTML(x)}</span><button class="small-btn" onclick="removeGoal(${i})">${t("remove")}</button></div>`).join(""):`<p class="empty">${t("emptyGoals")}</p>`;$("goalCount").textContent=goals.length;$("statGoals").textContent=goals.length;}
+function addGoal(){const v=prompt(t("enterGoal"));if(!v||!v.trim())return;goals.push(v.trim());saveAll();renderGoals();}
+function removeGoal(i){goals.splice(i,1);saveAll();renderGoals();}
+function renderHabits(){$("habitList").innerHTML=habits.length?habits.map((x,i)=>`<label class="task ${x.done?"done":""}"><input type="checkbox" ${x.done?"checked":""} onchange="toggleHabit(${i})"><span>${escapeHTML(x.name)}</span><button class="small-btn" onclick="removeHabit(${i});event.preventDefault()">${t("remove")}</button></label>`).join(""):`<p class="empty">${t("emptyHabits")}</p>`;}
+function addHabit(){const v=prompt(t("enterHabit"));if(!v||!v.trim())return;habits.push({name:v.trim(),done:false});saveAll();renderHabits();}
+function toggleHabit(i){habits[i].done=!habits[i].done;saveAll();renderHabits();}
+function removeHabit(i){habits.splice(i,1);saveAll();renderHabits();}
+function setLanguage(value){language=value;localStorage.setItem("aurix_language",JSON.stringify(value));applyLanguage();}
+function applyLanguage(){
+ document.documentElement.lang=language;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(translations[language][k])el.textContent=translations[language][k];});
+ $("languageSelect").value=language;
+ const active=document.querySelector(".nav-item.active");if(active){const key=active.querySelector("[data-i18n]")?.dataset.i18n;$("pageTitle").textContent=key?t(key):"AURIX";}
+ renderTasks();renderGoals();renderHabits();
+}
+function setTheme(value){theme=value;document.body.classList.toggle("dark",theme==="dark");localStorage.setItem("aurix_theme",JSON.stringify(value));$("themeSelect").value=value;}
+function saveProfile(){profile.name=$("displayName").value.trim();localStorage.setItem("aurix_profile",JSON.stringify(profile));$("avatar").textContent=profile.name?profile.name[0].toUpperCase():"A";alert(t("nameSaved"));}
+document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$("page-"+btn.dataset.page).classList.add("active");
+ const key=btn.querySelector("[data-i18n]")?.dataset.i18n;$("pageTitle").textContent=key?t(key):"AURIX";
+}));
+$("displayName").value=profile.name||"";
+$("avatar").textContent=profile.name?profile.name[0].toUpperCase():"A";
+setTheme(theme);$("themeSelect").value=theme;applyLanguage();
+</script>
+</body>
+</html>
