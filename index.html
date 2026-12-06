@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURIX — Personal Dashboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #0b1020;
+    color: #f5f6ff;
+    min-height: 100vh;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    background: #10172a;
+    padding: 30px 20px;
+    border-right: 1px solid #202941;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: #a78bfa;
+    margin-bottom: 45px;
+}
+
+.menu-label {
+    color: #78839d;
+    font-size: 11px;
+    margin: 25px 10px 12px;
+    letter-spacing: 1.5px;
+}
+
+.nav-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 13px 14px;
+    margin-bottom: 7px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #aab3c9;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: #252448;
+    color: #b9a4ff;
+}
+
+.main {
+    flex: 1;
+    padding: 35px 40px;
+    max-width: 1500px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    gap: 15px;
+}
+
+.topbar p {
+    color: #8c98b2;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#8b5cf6,#4f46e5);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+}
+
+h1 {
+    font-size: 29px;
+    font-weight: 700;
+}
+
+h2 {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: #141d33;
+    border: 1px solid #27324d;
+    border-radius: 16px;
+    padding: 23px;
+}
+
+.card-label {
+    color: #8c98b2;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.card-value {
+    font-size: 29px;
+    font-weight: 700;
+}
+
+.purple {
+    color: #a78bfa;
+}
+
+.green {
+    color: #4ade80;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
+
+.progress-bar {
+    height: 8px;
+    background: #27324d;
+    border-radius: 20px;
+    margin: 18px 0;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 65%;
+    background: linear-gradient(90deg,#8b5cf6,#6366f1);
+    border-radius: 20px;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #27324d;
+    font-size: 14px;
+}
+
+.task:last-child {
+    border-bottom: none;
+}
+
+.task input {
+    accent-color: #8b5cf6;
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+
+.task.done span {
+    text-decoration: line-through;
+    color: #78839d;
+}
+
+.add-button {
+    background: #7655e8;
+    color: white;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.add-button:hover {
+    background: #9276f5;
+}
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.welcome {
+    margin-bottom: 30px;
+}
+
+.welcome p {
+    color: #8c98b2;
+    margin-top: 9px;
+    font-size: 14px;
+}
+
+@media(max-width: 850px) {
+    .sidebar {
+        width: 190px;
+    }
+
+    .main {
+        padding: 25px 20px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 16px;
+    }
+
+    .logo {
+        margin-bottom: 15px;
+    }
+
+    .menu-label {
+        display: none;
+    }
+
+    .main {
+        padding: 22px 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+    <div class="logo">AURIX.</div>
+
+    <div class="menu-label">WORKSPACE</div>
+
+    <button class="nav-item active">◈ Dashboard</button>
+    <button class="nav-item">▦ Weekly Planner</button>
+    <button class="nav-item">◎ Goals</button>
+    <button class="nav-item">✓ Habits</button>
+
+    <div class="menu-label">ANALYTICS</div>
+
+    <button class="nav-item">▤ Statistics</button>
+    <button class="nav-item">⚙️ Profile</button>
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Welcome to your personal workspace.</p>
+        </div>
+        <div class="avatar">A</div>
+    </header>
+
+    <section class="welcome">
+        <h1>Good to see you! 👋</h1>
+        <p>Small steps today. Big results tomorrow.</p>
+    </section>
+
+    <section class="stats">
+
+        <div class="card">
+            <div class="card-label">Weekly Progress</div>
+            <div class="card-value purple">65%</div>
+            <p class="card-label">Your weekly performance</p>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Completed Tasks</div>
+            <div class="card-value">12</div>
+            <p class="card-label">This week</p>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Active Goals</div>
+            <div class="card-value green">4</div>
+            <p class="card-label">Currently in progress</p>
+        </div>
+
+    </section>
+
+    <section class="content-grid">
+
+        <div class="card">
+            <h2>Weekly Overview</h2>
+            <div class="card-label">Your overall progress</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <p class="card-label" id="progressText">65% completed</p>
+        </div>
+
+        <div class="card">
+            <div class="section-title">
+                <h2>Today's Tasks</h2>
+                <button class="add-button" onclick="addTask()">+ Add</button>
+            </div>
+
+            <div id="taskList">
+                <label class="task">
+                    <input type="checkbox">
+                    <span>Study and learn</span>
+                </label>
+
+                <label class="task">
+                    <input type="checkbox">
+                    <span>Work on personal goals</span>
+                </label>
+
+                <label class="task">
+                    <input type="checkbox">
+                    <span>Read for 30 minutes</span>
+                </label>
+
+                <label class="task">
+                    <input type="checkbox">
+                    <span>Review daily progress</span>
+                </label>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+</div>
+
+<script>
+const taskList = document.getElementById("taskList");
+
+function updateProgress() {
+    const tasks = [...taskList.querySelectorAll("input")];
+    const completed = tasks.filter(task => task.checked).length;
+
+    const percentage = tasks.length
+        ? Math.round(completed / tasks.length * 100)
+        : 0;
+
+    document.getElementById("progress").style.width =
+        percentage + "%";
+
+    document.getElementById("progressText").textContent =
+        percentage + "% completed";
+
+    tasks.forEach(task => {
+        task.closest(".task").classList.toggle(
+            "done", task.checked
+        );
+    });
+}
+
+taskList.addEventListener("change", updateProgress);
+
+function addTask() {
+    const name = prompt("Enter your new task:");
+
+    if (!name || !name.trim()) return;
+
+    const label = document.createElement("label");
+    label.className = "task";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+
+    const span = document.createElement("span");
+    span.textContent = name.trim();
+
+    label.append(checkbox, span);
+    taskList.appendChild(label);
+
+    updateProgress();
+}
+
+</script>
+
+</body>
+</html>
